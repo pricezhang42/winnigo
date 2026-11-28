@@ -110,6 +110,9 @@ test('keeps descriptive prose from mixed event text and rejects logistics and cl
     'If you purchase a ticket from a source other than this link, we cannot guarantee its authenticity.',
     '**Each Child, Parent or Guardian must have a Photo Experience ticket to attend.',
     'If you are buying multiple tickets, please make sure your whole party is present.',
+    'Your tickets will be available for pickup at the ticket window starting at door time.',
+    'TWO DOOR TIMES - Please ensure you select the correct ticket.',
+    'When the deposit campaign is complete, a member of the team will get in touch.',
     'Join our local artists as they perform a memorable...',
     '<script>Our jazz quartet performs new arrangements of familiar winter songs.</script>',
   ])
