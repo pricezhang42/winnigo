@@ -276,3 +276,28 @@ with `WINNIGO_SEED_PROFILE=qa`; events come only from collection.
 ## Known gaps
 
 - Royal MTC is not a configured source; its schedules need corrections through the review list.
+
+## Ticketmaster Discovery preview
+
+Place a Discovery API key in the git-ignored `.env.local` as `TICKETMASTER_API_KEY`, or
+supply it through the environment. Run:
+
+```sh
+npm run collect:ticketmaster -- --match-existing
+```
+
+The command uses the official Discovery API to collect Winnipeg listings for this and
+next calendar month. It writes a private, replaceable JSON preview to
+`.winnigo/collect/ticketmaster-<from>_to_<through>.json`. It preserves Discovery's dates,
+status, prices, image links and visitor notes. It selects complete descriptive sentences
+from the API's event text and filters common ticket and entry instructions.
+
+`--match-existing` reads descriptions from visible, public Winnigo records in the configured
+database. An exact event ID in the ticket link takes precedence. Otherwise both lists need
+a unique match on normalized title, venue, Winnipeg date and showtime. Conflicts and
+missing descriptions are counted and left blank for review. Every accepted description
+carries the URL it came from. Omit `--match-existing` to run without a database.
+
+The preview is a manual collection and has no publishing or scheduling command. Review
+the [Discovery API terms](https://developer.ticketmaster.com/support/terms-of-use/) before
+using preview data in the app.
