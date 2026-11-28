@@ -301,3 +301,18 @@ carries the URL it came from. Omit `--match-existing` to run without a database.
 The preview is a manual collection and has no publishing or scheduling command. Review
 the [Discovery API terms](https://developer.ticketmaster.com/support/terms-of-use/) before
 using preview data in the app.
+
+### Organizer synopsis fallback
+
+Add `--organizer-ai` to check the official Winnipeg Folk Festival concert calendar for
+listings still missing descriptions. Configure the existing `WINNIGO_EXTRACTION_PROVIDER=openai`,
+`WINNIGO_EXTRACTION_MODEL`, and `OPENAI_API_KEY` settings. Both the calendar card and
+the event page must carry the matching ticket event ID. The model receives a bounded
+excerpt of the event page and returns a short synopsis with exact source quotes, which
+the preview verifies before accepting. The preview stores the organizer page URL and
+quotes alongside the description.
+
+Each run reads the calendar once and at most 24 detail pages and makes at most 12 model
+requests. Successful extractions are cached privately by prepared text, model and
+prompt. This lets two separately matched performances share one model result when the
+organizer text is identical. Rejected or unmatched records remain available for review.
