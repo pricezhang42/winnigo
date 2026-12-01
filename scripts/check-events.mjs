@@ -12,6 +12,7 @@ import { PostgresRepository } from '../lib/server/postgres-repository.mjs';
 import { copyEventPhotos } from '../lib/server/event-photos.mjs';
 import { canReadMedia } from '../lib/server/access.mjs';
 import { qaImage } from '../lib/server/qa-image.mjs';
+import { organizerDescriptions } from '../lib/server/ticketmaster-preview.mjs';
 import { contentHash } from '../lib/server/s3-storage.mjs';
 import {
   editEvent,
@@ -128,6 +129,20 @@ try {
   );
   const concertId = found.items[0].id;
   assert.equal((await repo.detail(concertId, { principal: owner })).title, 'QA Concert');
+
+  // The private Ticketmaster preview reads an explicit window of public, visible sessions.
+  const previewWindow = { from: '2026-11-01', through: '2026-11-30' };
+  await pool.query("UPDATE events SET visibility='restricted' WHERE title='QA Market'");
+  const enrichment = await organizerDescriptions(pool, previewWindow);
+  assert.deepEqual(
+    enrichment.map(({ title, date, time }) => ({ title, date, time })),
+    [{ title: 'QA Concert', date: '2026-11-20', time: '20:00' }],
+  );
+  await pool.query("UPDATE events SET visibility='public' WHERE title='QA Market'");
+  await pool.query("INSERT INTO sources(id, report) VALUES ('ticketmaster', '{}')");
+  await pool.query("UPDATE events SET source='ticketmaster' WHERE title='QA Market'");
+  assert.deepEqual(await organizerDescriptions(pool, previewWindow), enrichment);
+  await pool.query("UPDATE events SET source='forks' WHERE title='QA Market'");
 
   // The stored model output is offered again only for an unchanged page.
   const reuse = await storedExtractions(pool, 'forks');
