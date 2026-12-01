@@ -139,6 +139,10 @@ try {
     [{ title: 'QA Concert', date: '2026-11-20', time: '20:00' }],
   );
   await pool.query("UPDATE events SET visibility='public' WHERE title='QA Market'");
+  await pool.query("INSERT INTO sources(id, report) VALUES ('ticketmaster', '{}')");
+  await pool.query("UPDATE events SET source='ticketmaster' WHERE title='QA Market'");
+  assert.deepEqual(await organizerDescriptions(pool, previewWindow), enrichment);
+  await pool.query("UPDATE events SET source='forks' WHERE title='QA Market'");
 
   // The stored model output is offered again only for an unchanged page.
   const reuse = await storedExtractions(pool, 'forks');
